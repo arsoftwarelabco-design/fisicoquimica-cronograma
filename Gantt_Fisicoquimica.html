@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cronograma · Fisicoquímica × AR Software Lab</title>
+<style>
+  :root{
+    --navy-900:#0a1628;
+    --navy-800:#0e1f38;
+    --navy-700:#142a4a;
+    --navy-600:#1b3a63;
+    --cyan-400:#5fd9e8;
+    --cyan-500:#2bc4d9;
+    --cyan-300:#a3ecf2;
+    --ink:#0a1628;
+    --gray-700:#46505f;
+    --gray-500:#6b7585;
+    --gray-300:#c7cedb;
+    --gray-200:#e3e7ee;
+    --gray-100:#f1f3f7;
+    --white:#ffffff;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Inter','Segoe UI',-apple-system,BlinkMacSystemFont,sans-serif;
+    background:var(--gray-100);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  .page{max-width:1140px;margin:0 auto;padding:0 0 80px;}
+
+  /* HERO — full-width, outside max-width constraint */
+  .hero-outer{
+    background:linear-gradient(150deg,var(--navy-900) 0%,#0d2347 55%,var(--navy-700) 100%);
+    width:100%;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero-outer::before{
+    content:"";
+    position:absolute;
+    right:-80px;top:-100px;
+    width:480px;height:480px;
+    border-radius:50%;
+    background:radial-gradient(circle,rgba(95,217,232,0.13) 0%,rgba(95,217,232,0) 65%);
+    pointer-events:none;
+  }
+  .hero-outer::after{
+    content:"";
+    position:absolute;
+    left:-60px;bottom:-80px;
+    width:320px;height:320px;
+    border-radius:50%;
+    background:radial-gradient(circle,rgba(43,196,217,0.08) 0%,rgba(43,196,217,0) 70%);
+    pointer-events:none;
+  }
+  .hero{
+    max-width:1140px;
+    margin:0 auto;
+    color:var(--white);
+    padding:52px 56px 44px;
+    position:relative;
+    z-index:1;
+  }
+  .brand-row{
+    display:flex;align-items:center;gap:14px;margin-bottom:36px;position:relative;
+  }
+  .brand-logo{
+    width:52px;height:52px;border-radius:50%;
+    border:2px solid rgba(95,217,232,0.45);
+    overflow:hidden;flex-shrink:0;
+    box-shadow:0 0 0 4px rgba(95,217,232,0.1), 0 4px 16px rgba(0,0,0,0.35);
+  }
+  .brand-logo img{width:100%;height:100%;object-fit:cover;display:block;}
+  .brand-text{}
+  .brand-name{font-size:14px;font-weight:800;letter-spacing:2px;color:var(--white);}
+  .brand-tag{font-size:9.5px;letter-spacing:2.5px;color:var(--cyan-300);margin-top:2px;font-weight:600;}
+  .brand-divider{
+    width:1px;height:36px;background:rgba(95,217,232,0.25);margin:0 4px;flex-shrink:0;
+  }
+  .brand-client{
+    font-size:12px;color:rgba(163,236,242,0.75);letter-spacing:0.5px;
+  }
+  .eyebrow{
+    font-size:11px;font-weight:700;letter-spacing:3px;color:var(--cyan-400);
+    text-transform:uppercase;margin-bottom:12px;
+    display:flex;align-items:center;gap:8px;
+  }
+  .eyebrow::before{content:"";display:block;width:24px;height:2px;background:var(--cyan-400);border-radius:2px;}
+  .hero h1{
+    font-size:38px;line-height:1.16;font-weight:800;margin:0 0 14px;
+    max-width:660px;
+    background:linear-gradient(135deg,#ffffff 0%,#a3ecf2 100%);
+    -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  }
+  .hero p.lead{
+    font-size:15.5px;line-height:1.65;color:#b8c8de;max-width:580px;margin:0;
+  }
+  .hero-hint{
+    font-size:12.5px;color:var(--cyan-300);
+    display:inline-flex;align-items:center;gap:7px;margin-top:22px;
+    background:rgba(95,217,232,0.08);border:1px solid rgba(95,217,232,0.2);
+    padding:7px 14px;border-radius:20px;
+  }
+  .hero-hint svg{width:13px;height:13px;flex-shrink:0;}
+
+  /* SECTION */
+  .section{padding:40px 56px 0;}
+  @media (max-width:900px){
+    .hero{padding:40px 32px 36px;}
+    .hero h1{font-size:30px;}
+    .section{padding:32px 32px 0;}
+  }
+  .section-eyebrow{
+    font-size:11px;font-weight:700;letter-spacing:2px;color:var(--cyan-500);
+    text-transform:uppercase;margin-bottom:8px;
+  }
+  .section h2{font-size:24px;font-weight:800;margin:0 0 10px;color:var(--navy-900);}
+  .section p.desc{font-size:14.5px;color:var(--gray-700);line-height:1.6;max-width:680px;margin:0 0 28px;}
+
+  /* GANTT */
+  .gantt-wrap{
+    background:var(--white);border:1px solid var(--gray-200);border-radius:16px;
+    overflow:hidden;
+  }
+  .gantt-scroll{overflow-x:auto;}
+  .gantt{min-width:760px;}
+
+  .gantt-header{
+    display:grid;
+    grid-template-columns:200px repeat(8,1fr);
+    border-bottom:1px solid var(--gray-200);
+    background:var(--gray-100);
+  }
+  .gantt-header .corner{
+    padding:14px 20px;font-size:11px;font-weight:700;color:var(--gray-500);
+    letter-spacing:0.5px;text-transform:uppercase;
+  }
+  .week-col{
+    padding:14px 6px;text-align:center;border-left:1px solid var(--gray-200);
+  }
+  .week-col .wk-num{font-size:11px;font-weight:700;color:var(--navy-900);}
+  .week-col .wk-date{font-size:10px;color:var(--gray-500);margin-top:2px;}
+  .week-col.month-start{border-left:1px solid var(--gray-300);}
+
+  .gantt-body{position:relative;}
+  .gantt-row{
+    display:grid;
+    grid-template-columns:200px repeat(8,1fr);
+    border-bottom:1px solid var(--gray-100);
+    align-items:center;
+    min-height:64px;
+  }
+  .gantt-row:last-child{border-bottom:none;}
+  .row-label{
+    padding:12px 20px;
+  }
+  .row-label .rl-title{font-size:13.5px;font-weight:700;color:var(--navy-900);line-height:1.3;}
+  .row-label .rl-sub{font-size:11.5px;color:var(--gray-500);margin-top:2px;}
+
+  .row-track{
+    grid-column:2 / span 8;
+    position:relative;
+    height:64px;
+    display:grid;
+    grid-template-columns:repeat(8,1fr);
+  }
+  .grid-cell{border-left:1px solid var(--gray-100);}
+  .grid-cell.month-start{border-left:1px solid var(--gray-200);}
+
+  .bar{
+    position:absolute;top:14px;height:36px;border-radius:8px;
+    cursor:pointer;
+    display:flex;align-items:center;padding:0 14px;
+    font-size:12.5px;font-weight:700;color:var(--white);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    transition:transform 0.15s ease, box-shadow 0.15s ease;
+    border:none;
+    user-select:none;
+  }
+  .bar:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(10,22,40,0.18);}
+  .bar.active{box-shadow:0 0 0 3px rgba(43,196,217,0.45);}
+  .bar.kickoff{background:var(--gray-700);}
+  .bar.s1{background:#1b3a63;}
+  .bar.s2{background:#1d5a87;}
+  .bar.s3{background:#178a96;}
+  .bar.s4{background:#0a1628;}
+
+  .bar-progress-track{
+    position:absolute;left:0;top:0;height:100%;width:100%;
+    border-radius:8px;overflow:hidden;pointer-events:none;
+  }
+  .bar-progress-fill{
+    position:absolute;left:0;top:0;height:100%;
+    background:rgba(255,255,255,0.16);
+  }
+
+  .today-line{
+    position:absolute;top:0;bottom:0;width:2px;
+    background:#e05c3a;z-index:3;pointer-events:none;
+  }
+  .today-label{
+    position:absolute;top:-10px;font-size:10px;font-weight:700;color:#e05c3a;
+    transform:translateX(-50%);white-space:nowrap;background:var(--white);
+    padding:0 4px;
+  }
+
+  .legend{
+    display:flex;flex-wrap:wrap;gap:18px;padding:16px 20px;border-top:1px solid var(--gray-100);
+    background:var(--gray-100);
+  }
+  .legend-item{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--gray-700);}
+  .legend-swatch{width:11px;height:11px;border-radius:3px;flex-shrink:0;}
+
+  /* DETAIL PANEL */
+  .detail-panel{
+    margin-top:24px;
+    background:var(--white);border:1px solid var(--gray-200);border-radius:16px;
+    padding:0;
+    overflow:hidden;
+    transition:max-height 0.3s ease;
+  }
+  .detail-empty{
+    padding:48px 32px;text-align:center;color:var(--gray-500);font-size:14px;
+  }
+  .detail-empty svg{width:32px;height:32px;margin-bottom:12px;opacity:0.4;}
+
+  .detail-content{display:none;}
+  .detail-content.show{display:block;}
+
+  .detail-head{
+    padding:28px 32px 20px;
+    border-bottom:1px solid var(--gray-100);
+    display:flex;justify-content:space-between;align-items:flex-start;gap:24px;
+  }
+  .detail-tag{
+    display:inline-block;font-size:11px;font-weight:700;letter-spacing:1px;
+    color:var(--cyan-500);text-transform:uppercase;margin-bottom:8px;
+  }
+  .detail-head h3{font-size:21px;font-weight:800;margin:0 0 8px;color:var(--navy-900);}
+  .detail-dates{font-size:13px;color:var(--gray-500);font-weight:600;}
+  .detail-progress-badge{
+    flex-shrink:0;text-align:center;background:var(--gray-100);border-radius:12px;
+    padding:10px 18px;
+  }
+  .detail-progress-badge .pb-num{font-size:20px;font-weight:800;color:var(--navy-900);}
+  .detail-progress-badge .pb-label{font-size:10px;color:var(--gray-500);letter-spacing:0.5px;text-transform:uppercase;margin-top:2px;}
+
+  .detail-body{padding:24px 32px 28px;}
+  .detail-desc{font-size:14.5px;line-height:1.7;color:var(--gray-700);margin:0 0 24px;max-width:680px;}
+
+  .detail-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:32px;}
+  @media (max-width:760px){.detail-grid{grid-template-columns:1fr;}}
+
+  .deliverables-title{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--navy-900);margin:0 0 14px;}
+  .deliverable-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;}
+  .deliverable-item{
+    display:flex;align-items:flex-start;gap:10px;font-size:13.5px;color:var(--ink);
+    line-height:1.5;cursor:pointer;
+  }
+  .deliverable-check{
+    width:18px;height:18px;border-radius:5px;border:1.5px solid var(--gray-300);
+    flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;
+    transition:all 0.15s ease;
+  }
+  .deliverable-check svg{width:11px;height:11px;opacity:0;transition:opacity 0.15s ease;}
+  .deliverable-item.done .deliverable-check{background:var(--cyan-500);border-color:var(--cyan-500);}
+  .deliverable-item.done .deliverable-check svg{opacity:1;}
+  .deliverable-item.done .deliverable-text{color:var(--gray-500);text-decoration:line-through;}
+
+  .pain-box{background:var(--gray-100);border-radius:12px;padding:18px 20px;}
+  .pain-box .pb-title{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--navy-900);margin:0 0 10px;}
+  .pain-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;}
+  .pain-tag{
+    font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;
+    background:var(--white);color:var(--gray-700);border:1px solid var(--gray-200);
+  }
+  .roles-title{font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--navy-900);margin:14px 0 8px;}
+  .roles-list{font-size:13px;color:var(--gray-700);line-height:1.6;margin:0;}
+
+  .detail-nav{
+    display:flex;justify-content:space-between;padding:18px 32px;border-top:1px solid var(--gray-100);
+    background:var(--gray-100);
+  }
+  .nav-btn{
+    display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--navy-900);
+    background:var(--white);border:1px solid var(--gray-200);padding:9px 16px;border-radius:10px;
+    cursor:pointer;transition:all 0.15s ease;
+  }
+  .nav-btn:hover{border-color:var(--cyan-500);color:var(--cyan-500);}
+  .nav-btn svg{width:14px;height:14px;}
+  .nav-btn:disabled{opacity:0.35;cursor:not-allowed;}
+  .nav-btn:disabled:hover{border-color:var(--gray-200);color:var(--navy-900);}
+
+  /* FLEX NOTE */
+  .flex-note{
+    background:var(--navy-900);color:var(--white);border-radius:16px;
+    padding:26px 30px;margin-top:32px;display:flex;gap:18px;align-items:flex-start;
+  }
+  .flex-note svg{width:22px;height:22px;flex-shrink:0;margin-top:2px;}
+  .flex-note h4{font-size:14.5px;font-weight:700;margin:0 0 6px;color:var(--cyan-300);}
+  .flex-note p{font-size:13.5px;line-height:1.65;color:#c4cedd;margin:0;}
+
+  /* FOOTER */
+  .footer{
+    margin:56px 56px 0;padding:24px 0 0;border-top:1px solid var(--gray-200);
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;
+  }
+  .footer-brand{display:flex;align-items:center;gap:10px;}
+  .footer-logo{width:28px;height:28px;border-radius:50%;overflow:hidden;border:1.5px solid var(--gray-300);}
+  .footer-logo img{width:100%;height:100%;object-fit:cover;display:block;}
+  .footer-tag{font-size:12.5px;font-weight:800;letter-spacing:1.5px;color:var(--navy-900);}
+  .footer-meta{font-size:11.5px;color:var(--gray-500);}
+
+  @media (max-width:680px){
+    .hero{padding:36px 20px 32px;}
+    .hero h1{font-size:26px;}
+    .brand-logo{width:42px;height:42px;}
+    .brand-name{font-size:12px;}
+    .section{padding:28px 20px 0;}
+    .footer{margin:48px 20px 0;}
+    .detail-head{padding:22px 20px 16px;flex-direction:column;}
+    .detail-body{padding:20px 20px 24px;}
+    .detail-nav{padding:16px 20px;}
+  }
+</style>
+</head>
+<body>
+
+  <!-- HERO — full width -->
+  <div class="hero-outer">
+    <div class="hero">
+      <div class="brand-row">
+        <div class="brand-logo">
+          <img src="banner_logo.png" alt="AR Software Lab">
+        </div>
+        <div class="brand-text">
+          <div class="brand-name">AR SOFTWARE LAB</div>
+          <div class="brand-tag">CONECTA · INTEGRA · AUTOMATIZA</div>
+        </div>
+        <div class="brand-divider"></div>
+        <div class="brand-client">Propuesta para Fisicoquímica</div>
+      </div>
+      <div class="eyebrow">Cronograma de implementación</div>
+      <h1>Fisicoquímica × Airtable</h1>
+      <p class="lead">Plan de 8 semanas para llevar pedidos, órdenes de compra, analítica y logística a un hub central en Airtable, con integración a World Office Cloud.</p>
+      <div class="hero-hint">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#a3ecf2" stroke-width="2"><path d="M9 9h6v6H9zM3 9h2M3 15h2M19 9h2M19 15h2M9 3v2M15 3v2M9 19v2M15 19v2"/></svg>
+        Haz clic en cualquier barra para ver el detalle y los entregables
+      </div>
+    </div>
+  </div>
+
+<div class="page">
+
+  <!-- GANTT -->
+  <div class="section">
+    <div class="section-eyebrow">Hoja de ruta</div>
+    <h2>Cronograma interactivo</h2>
+    <p class="desc">Ocho semanas divididas en cuatro entregas quincenales, empezando con un piloto medible en pedidos y órdenes de compra.</p>
+
+    <div class="gantt-wrap">
+      <div class="gantt-scroll">
+        <div class="gantt">
+          <div class="gantt-header">
+            <div class="corner">Fase</div>
+            <div class="week-col" id="wk0"><div class="wk-num">Sem 1</div><div class="wk-date">1–3 jul</div></div>
+            <div class="week-col" id="wk1"><div class="wk-num">Sem 2</div><div class="wk-date">6–10 jul</div></div>
+            <div class="week-col" id="wk2"><div class="wk-num">Sem 3</div><div class="wk-date">13–17 jul</div></div>
+            <div class="week-col" id="wk3"><div class="wk-num">Sem 4</div><div class="wk-date">20–24 jul</div></div>
+            <div class="week-col" id="wk4"><div class="wk-num">Sem 5</div><div class="wk-date">27–31 jul</div></div>
+            <div class="week-col" id="wk5"><div class="wk-num">Sem 6</div><div class="wk-date">3–7 ago</div></div>
+            <div class="week-col" id="wk6"><div class="wk-num">Sem 7</div><div class="wk-date">10–14 ago</div></div>
+            <div class="week-col" id="wk7"><div class="wk-num">Sem 8</div><div class="wk-date">17–21 ago</div></div>
+          </div>
+          <div class="gantt-body" id="ganttBody"></div>
+          <div class="legend">
+            <div class="legend-item"><div class="legend-swatch" style="background:#46505f"></div>Kickoff</div>
+            <div class="legend-item"><div class="legend-swatch" style="background:#1b3a63"></div>Q1 · Pedidos y OC</div>
+            <div class="legend-item"><div class="legend-swatch" style="background:#1d5a87"></div>Q2 · Integración ERP</div>
+            <div class="legend-item"><div class="legend-swatch" style="background:#178a96"></div>Q3 · Analítica e IA</div>
+            <div class="legend-item"><div class="legend-swatch" style="background:#0a1628"></div>Q4 · Logística y cierre</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DETAIL PANEL -->
+    <div class="detail-panel" id="detailPanel">
+      <div class="detail-empty" id="detailEmpty">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#6b7585" stroke-width="1.6" style="display:block;margin:0 auto 12px;"><path d="M9 9h6v6H9zM3 9h2M3 15h2M19 9h2M19 15h2M9 3v2M15 3v2M9 19v2M15 19v2"/></svg>
+        Selecciona una fase del cronograma para ver su detalle y entregables
+      </div>
+      <div class="detail-content" id="detailContent"></div>
+    </div>
+
+    <div class="flex-note">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#5fd9e8" stroke-width="1.8"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      <div>
+        <h4>Un plan, no un molde</h4>
+        <p>Este cronograma marca el rumbo del piloto, pero la idea no es casarnos con un solo camino: a medida que avancemos en el día a día con el equipo, vamos a ir ajustando lo que mejor se adapte a la operación real de Fisicoquímica. Al cierre de la quincena 4, evaluamos juntos qué automatizaciones adicionales o usuarios nuevos tiene sentido sumar antes de fin de año.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div class="footer-brand">
+      <div class="footer-logo"><img src="banner_logo.png" alt="AR Software Lab"></div>
+      <div class="footer-tag">AR SOFTWARE LAB</div>
+    </div>
+    <div class="footer-meta">Cronograma de implementación · Fisicoquímica · Junio 2026</div>
+  </div>
+
+</div>
+
+<script>
+// ---- DATA ----
+const phases = [
+  {
+    id: 'kickoff',
+    cls: 'kickoff',
+    tag: 'Alistamiento',
+    title: 'Kickoff y accesos',
+    sub: '1–3 jul',
+    dateRange: 'Miércoles 1 — viernes 3 de julio',
+    weekStart: 0, weekSpan: 0.43,
+    desc: 'Antes de empezar a construir, dejamos el terreno listo: configuración de cuentas, mapeo de los procesos actuales y reglas claras de quién hace qué dentro de la nueva base.',
+    deliverables: [
+      'Cuenta Airtable Team configurada',
+      'Acceso a la API de World Office Cloud (JWT)',
+      'Definición de usuarios por rol: administración, comercial, contabilidad/logística',
+      'Mapeo del proceso actual de pedidos y remisiones'
+    ],
+    pains: [],
+    roles: 'Luis y Anderson definen accesos · Patricia coordina el mapeo de procesos'
+  },
+  {
+    id: 's1',
+    cls: 's1',
+    tag: 'Quincena 1',
+    title: 'Piloto: pedidos y órdenes de compra',
+    sub: '1–15 jul',
+    dateRange: 'Lunes 6 — martes 14 de julio',
+    weekStart: 0.43, weekSpan: 1.57,
+    desc: 'Construimos la base de datos central en Airtable y migramos la operación de pedidos desde el Excel compartido en Drive, dejando rastro automático de quién creó o modificó cada registro.',
+    deliverables: [
+      'Base Airtable estructurada: pedidos, órdenes de compra, clientes',
+      'Formulario de captura de órdenes de compra',
+      'Migración de pedidos activos desde Excel/Drive',
+      'Permisos y accesos por rol (Alejandra y equipo comercial)'
+    ],
+    pains: ['01 · Pedidos y remisiones', '02 · Órdenes de compra'],
+    roles: 'Alejandra captura órdenes diariamente · Comerciales con usuario individual por auditoría'
+  },
+  {
+    id: 's2',
+    cls: 's2',
+    tag: 'Quincena 2',
+    title: 'Automatización e integración con World Office',
+    sub: '16–31 jul',
+    dateRange: 'Miércoles 16 — viernes 31 de julio',
+    weekStart: 2, weekSpan: 2,
+    desc: 'Conectamos Airtable con World Office Cloud vía API y automatizamos el cambio de estados que hoy se marca manualmente en amarillo: remisionar y luego facturar.',
+    deliverables: [
+      'Integración API con World Office Cloud',
+      'Automatización de estados: remisionar → facturar',
+      'Flujos n8n para sincronización de remisiones (informes 6 a.m. y 12 m.)',
+      'Pruebas conjuntas con Jenny (logística/contabilidad)'
+    ],
+    pains: ['01 · Pedidos y remisiones', '02 · Órdenes de compra'],
+    roles: 'Jenny valida el nuevo flujo de remisión y facturación'
+  },
+  {
+    id: 's3',
+    cls: 's3',
+    tag: 'Quincena 3',
+    title: 'Analítica, dashboards y Omni AI',
+    sub: '1–15 ago',
+    dateRange: 'Lunes 3 — viernes 14 de agosto',
+    weekStart: 4, weekSpan: 2,
+    desc: 'Eliminamos las cerca de 5 horas semanales de descarga y proceso manual de reportes, con interfaces visuales en tiempo real y consultas en lenguaje natural vía Omni AI.',
+    deliverables: [
+      'Interface de dashboard para Patricia y directivos',
+      'Configuración de Omni AI para consultas en lenguaje natural',
+      'Reportes automáticos por ventas, producto y periodo',
+      'Vista de solo lectura para Luis y Anderson'
+    ],
+    pains: ['03 · Analítica y dashboard'],
+    roles: 'Patricia deja de descargar y procesar reportes a mano · Luis y Anderson ven todo en tiempo real'
+  },
+  {
+    id: 's4',
+    cls: 's4',
+    tag: 'Quincena 4',
+    title: 'Logística, notificaciones y cierre',
+    sub: '16–31 ago',
+    dateRange: 'Lunes 17 — viernes 28 de agosto',
+    weekStart: 6, weekSpan: 2,
+    desc: 'Cerramos el ciclo con seguimiento automático de llegadas y despachos, notificaciones al cliente, y capacitación del equipo completo en la nueva operación.',
+    deliverables: [
+      'Registro automático de llegadas y despachos',
+      'Notificaciones automáticas a clientes',
+      'Capacitación del equipo completo en Airtable',
+      'Documentación y entrega final del sistema'
+    ],
+    pains: ['04 · Logística y seguimiento'],
+    roles: 'Todo el equipo capacitado · Entrega formal a Luis y Anderson'
+  }
+];
+
+const TOTAL_WEEKS = 8;
+let activeId = null;
+let checkedState = {};
+
+// ---- RENDER GANTT ----
+const ganttBody = document.getElementById('ganttBody');
+
+phases.forEach(p => {
+  const row = document.createElement('div');
+  row.className = 'gantt-row';
+
+  const label = document.createElement('div');
+  label.className = 'row-label';
+  label.innerHTML = `<div class="rl-title">${p.title}</div><div class="rl-sub">${p.sub}</div>`;
+
+  const track = document.createElement('div');
+  track.className = 'row-track';
+  for (let i = 0; i < TOTAL_WEEKS; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'grid-cell' + (i === 0 || i === 2 || i === 4 || i === 6 ? '' : '');
+    track.appendChild(cell);
+  }
+
+  const bar = document.createElement('div');
+  bar.className = 'bar ' + p.cls;
+  bar.dataset.id = p.id;
+  const leftPct = (p.weekStart / TOTAL_WEEKS) * 100;
+  const widthPct = (p.weekSpan / TOTAL_WEEKS) * 100;
+  bar.style.left = leftPct + '%';
+  bar.style.width = `calc(${widthPct}% - 6px)`;
+  bar.textContent = p.title;
+  bar.addEventListener('click', () => selectPhase(p.id));
+  track.appendChild(bar);
+
+  row.appendChild(label);
+  row.appendChild(track);
+  ganttBody.appendChild(row);
+});
+
+// ---- TODAY MARKER (project context: today is within week 1, before kickoff effectively, so we skip drawing if outside range) ----
+// Project runs Jul 1 - Aug 31, 2026. We'll only draw the marker if "today" falls in range; otherwise omit.
+(function drawToday(){
+  const projectStart = new Date(2026, 5, 29); // approx anchor, not critical
+  // We intentionally do not assume a live "today" inside the deployed static page beyond project window;
+  // a simple JS Date check ensures it only shows if relevant.
+  const now = new Date();
+  const start = new Date(2026, 6, 1);
+  const end = new Date(2026, 7, 31);
+  if (now >= start && now <= end) {
+    const totalDays = (end - start) / 86400000;
+    const elapsed = (now - start) / 86400000;
+    const pct = (elapsed / totalDays) * 100;
+    const firstTrack = document.querySelector('.row-track');
+    if (firstTrack) {
+      const allRows = document.querySelectorAll('.gantt-row');
+      allRows.forEach(row => {
+        const t = row.querySelector('.row-track');
+        const line = document.createElement('div');
+        line.className = 'today-line';
+        line.style.left = pct + '%';
+        t.appendChild(line);
+      });
+    }
+  }
+})();
+
+// ---- DETAIL PANEL ----
+const detailEmpty = document.getElementById('detailEmpty');
+const detailContent = document.getElementById('detailContent');
+
+function selectPhase(id) {
+  activeId = id;
+  document.querySelectorAll('.bar').forEach(b => b.classList.toggle('active', b.dataset.id === id));
+
+  const p = phases.find(ph => ph.id === id);
+  if (!p) return;
+
+  detailEmpty.style.display = 'none';
+  detailContent.classList.add('show');
+
+  if (!checkedState[id]) {
+    checkedState[id] = p.deliverables.map(() => false);
+  }
+  const checks = checkedState[id];
+  const doneCount = checks.filter(Boolean).length;
+  const pct = Math.round((doneCount / checks.length) * 100);
+
+  const painsHtml = p.pains.length
+    ? `<div class="pain-tags">${p.pains.map(t => `<span class="pain-tag">${t}</span>`).join('')}</div>`
+    : '';
+
+  detailContent.innerHTML = `
+    <div class="detail-head">
+      <div>
+        <div class="detail-tag">${p.tag}</div>
+        <h3>${p.title}</h3>
+        <div class="detail-dates">${p.dateRange}</div>
+      </div>
+      <div class="detail-progress-badge">
+        <div class="pb-num" id="pbNum">${pct}%</div>
+        <div class="pb-label">Avance</div>
+      </div>
+    </div>
+    <div class="detail-body">
+      <p class="detail-desc">${p.desc}</p>
+      <div class="detail-grid">
+        <div>
+          <div class="deliverables-title">Entregables</div>
+          <ul class="deliverable-list" id="deliverableList">
+            ${p.deliverables.map((d, i) => `
+              <li class="deliverable-item${checks[i] ? ' done' : ''}" data-idx="${i}">
+                <span class="deliverable-check">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3"><path d="M5 12l5 5L20 7"/></svg>
+                </span>
+                <span class="deliverable-text">${d}</span>
+              </li>
+            `).join('')}
+          </ul>
+        </div>
+        <div>
+          ${p.pains.length ? `
+          <div class="pain-box">
+            <div class="pb-title">Problema que resuelve</div>
+            ${painsHtml}
+            <div class="roles-title">Personas involucradas</div>
+            <p class="roles-list">${p.roles}</p>
+          </div>` : `
+          <div class="pain-box">
+            <div class="roles-title" style="margin-top:0">Personas involucradas</div>
+            <p class="roles-list">${p.roles}</p>
+          </div>`}
+        </div>
+      </div>
+    </div>
+    <div class="detail-nav">
+      <button class="nav-btn" id="prevBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+        Anterior
+      </button>
+      <button class="nav-btn" id="nextBtn">
+        Siguiente
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+    </div>
+  `;
+
+  document.querySelectorAll('.deliverable-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const idx = parseInt(item.dataset.idx, 10);
+      checks[idx] = !checks[idx];
+      item.classList.toggle('done', checks[idx]);
+      const doneCount = checks.filter(Boolean).length;
+      const pct = Math.round((doneCount / checks.length) * 100);
+      document.getElementById('pbNum').textContent = pct + '%';
+    });
+  });
+
+  const idx = phases.findIndex(ph => ph.id === id);
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  prevBtn.disabled = idx === 0;
+  nextBtn.disabled = idx === phases.length - 1;
+  prevBtn.addEventListener('click', () => { if (idx > 0) selectPhase(phases[idx - 1].id); });
+  nextBtn.addEventListener('click', () => { if (idx < phases.length - 1) selectPhase(phases[idx + 1].id); });
+
+  document.getElementById('detailPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// Open first phase by default
+selectPhase('kickoff');
+</script>
+</body>
+</html>
